@@ -3,6 +3,16 @@ from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, flash
 from data_models import db, Author, Book
 
+"""
+This Flask application manages a small library database with authors and books.
+
+Features:
+- View, search, and sort books and their authors.
+- Add new authors and books through web forms.
+- Delete books, automatically removing authors with no remaining books.
+- Uses SQLite as the backend database with SQLAlchemy ORM.
+"""
+
 # Flask-App erstellen
 app = Flask(__name__)
 app.secret_key = 'super secret key'
@@ -21,6 +31,17 @@ db.init_app(app)
 
 @app.route('/')
 def home():
+    """
+        Homepage displaying all books with search and sorting options.
+
+        Query parameters:
+            search (str): Optional search term for book titles or author names.
+            sort_by (str): Sort order ('title' or 'author').
+
+        Renders:
+            home.html template with list of matching books.
+        """
+
     search_query = request.args.get('search', '')  # angepasst
     sort_by = request.args.get('sort_by', 'title')
 
@@ -53,6 +74,14 @@ def home():
 
 @app.route('/add_author', methods=['GET', 'POST'])
 def add_author():
+    """
+        Route for adding a new author.
+
+        GET: Renders the author creation form.
+        POST: Processes the submitted form data, converts date strings to date objects,
+              and inserts a new Author record into the database.
+        """
+
     if request.method == 'POST':
         name = request.form['name']
         birth_date_str = request.form['birth_date']
@@ -76,6 +105,13 @@ def add_author():
 
 @app.route('/add_book', methods=['GET', 'POST'])
 def add_book():
+    """
+        Route for adding a new book.
+
+        GET: Displays the book form with an author dropdown list.
+        POST: Creates and saves a new Book record linked to the selected author.
+        """
+
     authors = Author.query.order_by(Author.name).all()  # Für Dropdown
 
     if request.method == 'POST':
@@ -95,6 +131,16 @@ def add_book():
 
 @app.route('/book/<int:book_id>/delete', methods=['POST'])
 def delete_book(book_id):
+    """
+        Route for deleting a book by its ID.
+
+        If the associated author has no remaining books after deletion,
+        the author record is also removed.
+
+        Args:
+            book_id (int): The ID of the book to delete.
+        """
+
     book = Book.query.get_or_404(book_id)
     author = book.author
 
@@ -121,6 +167,10 @@ def delete_book(book_id):
 
 
 if __name__ == '__main__':
-    # with app.app_context():
-    #     db.create_all()
+    """
+        Main entry point for running the Flask application.
+
+        Runs in debug mode on port 5001 with automatic reloader disabled.
+        """
+
     app.run(debug=True,  port=5001, use_reloader=False)

@@ -1,5 +1,13 @@
 from flask_sqlalchemy import SQLAlchemy
 
+""" 
+This module defines SQLAlchemy database models for a simple library system.
+
+It includes two models:
+- Author: Represents a book author with personal data and a one-to-many relationship to books.
+- Book: Represents a book with title, ISBN, publication year, and a reference to its author.
+"""
+
 # SQLAlchemy-Objekt, wird in app.py mit der Flask-App verbunden
 db = SQLAlchemy()
 
@@ -7,6 +15,17 @@ db = SQLAlchemy()
 # Modell: Author
 # -----------------------------
 class Author(db.Model):
+    """
+        Represents an author in the database.
+
+        Attributes:
+            id (int): Primary key, unique identifier for the author.
+            name (str): Full name of the author, cannot be null.
+            birth_date (date): Optional date of birth.
+            date_of_death (date): Optional date of death.
+            books (list[Book]): Relationship to the books written by the author.
+        """
+
     __tablename__ = 'authors'  # Tabellenname
 
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
@@ -27,6 +46,17 @@ class Author(db.Model):
 # Modell: Book
 # -----------------------------
 class Book(db.Model):
+    """
+        Represents a book in the database.
+
+        Attributes:
+            id (int): Primary key, unique identifier for the book.
+            isbn (str): Unique ISBN number of the book, cannot be null.
+            title (str): Title of the book, cannot be null.
+            publication_year (int): Year the book was published.
+            author_id (int): Foreign key linking the book to its author.
+        """
+
     __tablename__ = 'books'  # Tabellenname
 
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
